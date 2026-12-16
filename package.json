@@ -1,0 +1,15 @@
+{
+  "name": "war-train",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "War Train — Rail-pirate naval strategy game on an endless continent of rails",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/sim.test.ts"
+  }
+}

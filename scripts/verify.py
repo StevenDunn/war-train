@@ -12,7 +12,7 @@ SECRET_PATTERNS = [
     re.compile(r"(?i)aws_secret_access_key\s*=\s*['\"][^'\"]+['\"]"),
 ]
 
-SKIP_DIRS = {".git", ".terraform", "__pycache__", ".venv"}
+SKIP_DIRS = {".git", ".terraform", "__pycache__", ".venv", "node_modules", "dist"}
 
 JSON_CONFIG_FILES = [
     Path(".gemini/hooks.json"),
@@ -72,6 +72,10 @@ def main() -> int:
     gates: list[tuple[str, list[str]]] = [
         ("ADR Index Check", ["python3", "-c", "assert __import__('pathlib').Path('docs/adr/INDEX.md').exists()"]),
     ]
+
+    if Path("package.json").exists():
+        gates.append(("Node TypeScript Build", ["npm", "run", "build"]))
+        gates.append(("Node Simulation Tests", ["npm", "test"]))
 
     tests_dir = Path("tests")
     if tests_dir.exists():
