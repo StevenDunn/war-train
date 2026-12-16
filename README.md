@@ -1,84 +1,57 @@
-# Agent Harness
+# WAR TRAIN
 
-A framework-free, spec-driven repository template for AI coding agents (`agy` / Gemini CLI and Claude Code) with deterministic, fail-closed verification gates.
+> *FTL meets Highfleet, on the rails of Railsea.*
 
-## Repository Structure
+**War Train** is a rail-pirate naval strategy game playable directly in the browser. You captain an armored locomotive across a broken continent of endless rails—weighing stale charts, refitting cars within your boiler's pulling cap, leading a mortal crew, and commanding real-time broadside battles with FTL-style tactical pause.
+
+## Quick Start (Zero Dependencies — Node 22+)
+
+```bash
+# Build browser bundle into dist/
+npm run build
+
+# Run deterministic unit + 8-run headless simulation tests
+npm test
+
+# Launch local playable dev server on http://localhost:5173
+npm run dev
+
+# Run full fail-closed repository verification gate
+python3 scripts/verify.py
+```
+
+## Implemented Systems & Design Pillars
+
+1. **You Are the Captain, Not a Soldier:** No avatar or manual aiming. Every input is an order—throttle, rail switches, crew posts, per-gun target selection, boarding raids, and route/refit choices.
+2. **Train & Cars (`src/data/cars.ts`, `src/sim/train.ts`):**
+   - 7 buyable car types (`boxcar`, `passenger`, `tanker`, `gun`, `workshop`, `barracks`, `armory`) plus the `engine` (with forward turret).
+   - 4 locomotive upgrade tracks (`Boiler & Drive`, `Cowcatcher Ram`, `Hull Plating`, `Turret Calibre`).
+   - Hard weight vs. pulling power cap with depot yard storage, car reordering, and `Broadside` ↔ `Rear` turret configuration.
+3. **Crew Simulation (`src/data/crew.ts`, `src/sim/crew.ts`):**
+   - 4 roles (`Engineer`, `Gunner`, `Guard`, `Laborer`) with names, traits, rank/XP, morale, fatigue, hunger penalties, and permanent death.
+   - Gun output scales directly via `crew_efficiency × calibre × ammo`.
+4. **Procedural Rail Network & Stale Charts (`src/sim/mapGen.ts`, `src/render/mapCanvas.ts`):**
+   - Stratified procedural 11-station graph (MST + tactical loops + trestle bridges) across 4 biomes.
+   - Separate live world `truth` vs. aged player `intel`; world conditions shift while you travel. Pay scrip for fresh local surveys.
+5. **Obstacles & Real-Time Naval-Rail Combat (`src/sim/travel.ts`, `src/sim/combat.ts`, `src/render/combatCanvas.ts`):**
+   - 3 obstacle types (`Blockades`, `Damaged Track`, `Downed Bridges`) with multiple solutions (ram with cowcatcher, dismantle with laborers, rebuild bridge with Workshop Car + Engineer + materials, or detour).
+   - 3 parallel rail tracks, upcoming track switches (`LEFT / STRAIGHT / RIGHT`), elevation grades (`UPHILL / FLAT / DOWNHILL`), and enemies positioned **alongside** (rail-ships), **behind** (chasers), and **ahead** (interceptors).
+   - FTL-style Tactical Pause (`Space`), `0.5x / 1x / 2x` speed, per-car HP & deck fires, volatile munitions cook-off, grappling lines, simulated in-car boarding & coupling defense, and boarding crippled enemy rail-ships to seize prize cars!
+6. **Economy, Reputation, Roguelike Meta-Unlocks & Persistence (`src/sim/economy.ts`, `src/sim/persistence.ts`):**
+   - Town-specific market prices, 4 factions with standing discounts/bonuses, timed contracts with partial delivery payouts, persistent meta-unlocks across runs, and `localStorage` + JSON export/import saves.
+
+## Repository Layout
 
 ```text
-.
-├── AGENTS.md                        # Root engineering contract (<150 lines)
-├── CLAUDE.md -> AGENTS.md           # Symlink for Claude Code
-├── GEMINI.md -> AGENTS.md           # Symlink for agy / Gemini CLI
-├── .gemini/
-│   └── hooks.json                   # Pre/post-tool guardrail hooks for agy
-├── .claude/
-│   └── settings.json                # Mirror permissions & hooks for Claude Code
-├── .github/
-│   └── workflows/
-│       └── verify.yml               # CI enforcement running scripts/verify.py
-├── skills/                          # Progressive-disclosure domain workflows (agentskills.io)
-│   └── terraform-guardrails/
-│       └── SKILL.md
-├── specs/
-│   ├── capabilities/                # Living system baselines
-│   └── changes/                     # Active delta specs & execution plans
-├── docs/
-│   └── adr/
-│       ├── INDEX.md                 # Append-only Architecture Decision Record index
-│       ├── INDEX.md.jinja           # Renders clean ADR-0001-only INDEX.md for new repos
-│       ├── ADR-0001-harness.md      # Shared baseline ADR copied to downstream repos
-│       └── ADR-0002-copier-template-sync.md  # Template-only ADR (excluded by Copier)
-├── scripts/
-│   └── verify.py                    # Single-command deterministic verification gate
-├── copier.yaml                      # Copier template config (excluded from generated repos)
-├── {{_copier_conf.answers_file}}.jinja  # Renders .copier-answers.yml for copier update
-├── infra/                           # Terraform environments & modules
-└── tests/                           # Automated test suite (pytest)
+src/
+├── data/        # Data-driven definitions (cars, crew, enemies, world, unlocks)
+├── sim/         # Pure deterministic TypeScript simulation (zero DOM deps)
+├── render/      # HTML5 2D Canvas renderers (parchment chart + combat) & Web Audio SFX
+├── ui/          # Brass-and-iron command-car interface views
+└── styles/      # Industrial Railsea CSS theme
+tests/
+└── sim.test.ts  # Unit + 8-run headless auto-player tests (node --test)
+docs/adr/        # Append-only Architecture Decision Records
+specs/           # Living capabilities & delta change plans
+scripts/         # build.mjs, dev.mjs, and fail-closed verify.py
 ```
-
-## Core Operating Principles
-
-* **Single Root Contract (`AGENTS.md`):** Shared instructions symlinked to `CLAUDE.md` and `GEMINI.md` so both CLIs follow identical rules without duplicating context.
-* **Plan Before Edit (`specs/`):** Write or update a delta spec in `specs/changes/<slug>.md` with target files, invariants, and teardown/rollback steps before modifying code.
-* **Append-Only Decisions (`docs/adr/`):** Log architectural choices in `docs/adr/INDEX.md` before implementation. Accepted ADRs are immutable; supersede rather than overwrite.
-* **Progressive Disclosure (`skills/`):** Keep domain-specific rules (such as `skills/terraform-guardrails/SKILL.md`) out of the root prompt until a task matches.
-* **Fail-Closed Gates (`scripts/verify.py` + hooks):** Block destructive commands (`terraform apply -auto-approve`, `terraform destroy -auto-approve`, static IAM key creation) pre-execution and run secret scans, JSON config validation, ADR checks, `terraform fmt`/`validate`, `checkov`, and `pytest` automatically after edits and in CI.
-
-## Bootstrapping a New Project
-
-Install [Copier](https://copier.readthedocs.io/) (`>=9.0.0`), scaffold a new repository from `agent-harness` (instead of GitHub's "Use this template", so template-only files are excluded and `.copier-answers.yml` is generated), push it to GitHub, and run the local verification gate:
-
-```bash
-copier copy gh:StevenDunn/agent-harness <new-repo-name>
-cd <new-repo-name>
-git init && git add -A && git commit -m "Initial commit from agent-harness"
-gh repo create <new-repo-name> --private --source=. --remote=origin --push
-python3 scripts/verify.py
-```
-
-## Syncing Harness Updates
-
-Copier records the template version and answers in `.copier-answers.yml`. Whenever a new SemVer tag (e.g., `v0.1.0`, `v0.2.0`) is pushed to `agent-harness`, pull harness updates into any downstream repository with a clean working tree:
-
-```bash
-copier check-update
-copier update
-python3 scripts/verify.py
-```
-
-Project-owned files (`README.md`, `docs/adr/INDEX.md`) are protected via `_skip_if_exists`, and `CLAUDE.md`/`GEMINI.md` symlinks are preserved automatically.
-
-To adopt Copier in an existing repository created before `.copier-answers.yml` tracking (e.g., via GitHub Templates), run `copier copy gh:StevenDunn/agent-harness .` once inside the repo to generate `.copier-answers.yml` and commit it.
-
-### Releasing a Harness Version
-
-After merging changes to `main` in `agent-harness`, tag the release so `copier update` resolves it:
-
-```bash
-git tag v0.1.0
-git push origin v0.1.0
-```
-
-## Verification Gate
-
-Run `python3 scripts/verify.py` locally at any time. Gates execute cheapest-first and skip optional toolchains (`infra/`, `tests/`) until files exist in those directories.
