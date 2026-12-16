@@ -20,6 +20,15 @@ npm run dev
 python3 scripts/verify.py
 ```
 
+## Hosting on GitHub Pages
+
+This repository includes [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml), which automatically tests, builds `dist/`, and publishes the playable game to GitHub Pages on every push to `main` (or manual workflow dispatch).
+
+To enable it once PR #1 is merged:
+1. Open **Settings → Pages** in GitHub and set **Build and deployment → Source** to **GitHub Actions**.
+2. *(Note: On GitHub Free, the repository must be public for GitHub Pages; GitHub Pro/Team also supports Pages on private repositories.)*
+3. Once deployed, share `https://stevendunn.github.io/war-train/` — players do **not** need a GitHub account to play.
+
 ## Implemented Systems & Design Pillars
 
 1. **You Are the Captain, Not a Soldier:** No avatar or manual aiming. Every input is an order—throttle, rail switches, crew posts, per-gun target selection, boarding raids, and route/refit choices.

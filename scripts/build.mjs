@@ -58,6 +58,7 @@ export function buildProject() {
     .readFileSync(path.join(ROOT, 'index.html'), 'utf8')
     .replace(/src="\/src\/main\.ts"/g, 'src="./src/main.js"');
   fs.writeFileSync(path.join(DIST_DIR, 'index.html'), indexHtml, 'utf8');
+  fs.writeFileSync(path.join(DIST_DIR, '.nojekyll'), '', 'utf8');
 
   return { tsCount };
 }
